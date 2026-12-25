@@ -176,6 +176,7 @@ open class LoomHostView: NSObject, LoomFocusHost {
     package var backing: AnyObject?
     package var contextProvider: (() -> AnyObject?)?
     package var windowChanged: (() -> Void)?
+    package var sizeChanged: ((CGSize) -> Void)?
     package var pose: (() -> (opacity: Double?, offset: CGPoint, scale: CGSize)?)?
 
     public var shownScale: CGSize { pose?()?.scale ?? CGSize(width: 1, height: 1) }
@@ -191,6 +192,7 @@ open class LoomHostView: NSObject, LoomFocusHost {
     public var shownOpacity: Double { pose?()?.opacity ?? (isFading ? motion.presentation.opacity : Double(alphaValue)) }
 
     open func frameSizeDidChange(from previous: CGSize) {
+        sizeChanged?(previous)
         if autoresizesSubviews {
             for view in subviews { view.resize(by: CGSize(width: frame.width - previous.width, height: frame.height - previous.height)) }
         }

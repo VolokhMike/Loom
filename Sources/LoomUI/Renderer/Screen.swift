@@ -1204,7 +1204,7 @@ public final class Screen: LoomRuntimeDelegate, LoomFrameDriver {
         }?.element
         if let row, swipes.begin(row, by: CGFloat(dx)) {
             tooltips.dismiss()
-        } else if let view = hit(p, { $0.style.onSwipe != nil })?.element {
+        } else if let view = swipeHandler(at: p) {
             swipes.beginView(view, by: CGFloat(dx))
         } else {
             let edged = swipes.open?.element.flatMap { e in e.swipeFields?["edge"] == nil ? nil : e }

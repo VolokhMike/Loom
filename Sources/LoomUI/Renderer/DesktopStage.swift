@@ -130,7 +130,7 @@ extension Screen: LoomViewSurface {
         return down ? operate(name) || playKey(name, modifiers: isRepeat ? 32 : 0) != nil : releaseKey(name)
     }
 
-    private func swipeHandler(at p: CGPoint) -> Element? { hit(p) { $0.style.onSwipe != nil && !$0.style.disabled }?.element }
+    func swipeHandler(at p: CGPoint) -> Element? { hit(p) { $0.style.onSwipe != nil && !$0.style.disabled }?.element }
 
     public func capturesGesture(_ kind: LoomEventKind, at p: CGPoint) -> Bool {
         LoomPointerLockPolicy.gestureCaptureAction(

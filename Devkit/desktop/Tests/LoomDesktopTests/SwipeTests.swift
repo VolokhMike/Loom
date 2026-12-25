@@ -532,6 +532,19 @@ final class SwipeTests: XCTestCase {
         }
     }
 
+    func testADisabledViewLeavesTheSwipeToTheViewAroundIt() throws {
+        for (disabled, expected) in [(true, "page 1"), (false, "row 1")] {
+            events = []
+            let screen = try open("""
+            VStack {
+                Rect().frame(width: 300, height: 200).disabled(\(disabled)).onSwipe { emit("row", direction) }
+            }.onSwipe { emit("page", direction) }
+            """)
+            swipe(screen, by: -60)
+            XCTAssertEqual(events, [expected])
+        }
+    }
+
     func testANewTouchReleasesThePreviousAxisLockBeforeTheFirstDelta() throws {
         let screen = try open("""
         ScrollView {

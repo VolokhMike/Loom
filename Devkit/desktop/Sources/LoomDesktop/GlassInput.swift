@@ -4,6 +4,7 @@ import LoomCore
 
 extension Screen {
     func segmentFrames(of e: Element) -> [CGRect] { painter.segmentFrames(of: e) }
+    func scrollsTitles(_ e: Element) -> Bool { painter.scrollsTitles(e) }
 
     func pressGlass(_ e: Element, _ p: CGPoint) {
         guard painter.glass.enabled, ![.segments, .chart, .chartLegend].contains(e.kind), case let .glass(target) = LoomGlassTouchPlan.answer(to: e),

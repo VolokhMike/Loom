@@ -1060,7 +1060,7 @@ public final class LoomView: NSView, LoomRuntimeDelegate, NSTextFieldDelegate, L
     public func update(context: LoomUIContext, document: Document?, bindLazyRowResources: ((LoomView) -> Void)?) {
         guard !runtime.isPreparingLazyRowResource, !retiringLazyRuntime, !rowRetirement.holds((context, document, bindLazyRowResources)) else { return }
         if document == nil || document == runtime.document {
-            if document != nil, !keepsTimers { runtime.cancelScheduledActions() }
+            if document != nil { runtime.endTimers() }
             refresh(context: context)
             return
         }
@@ -1638,7 +1638,7 @@ public final class LoomView: NSView, LoomRuntimeDelegate, NSTextFieldDelegate, L
     @objc private func timerWindowWillClose(_ notification: Notification) {
         if let closing = notification.object as? NSWindow, closing === window {
             NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: nil)
-            if !keepsTimers { runtime.cancelScheduledActions() }
+            runtime.endTimers()
         }
     }
 
@@ -5956,8 +5956,7 @@ public final class LoomView: NSView, LoomRuntimeDelegate, NSTextFieldDelegate, L
         accessibilityGroupContext = nil
         noteImageVisibility()
         if window == nil {
-            cancelActionsUnlessReattached()
-            if runtime.trust < .app { runtime.cancelPendingAwaits() }
+            endActionsOutsideAWindow()
             endLiveResizeState(relayout: false)
         } else if liveResize.isLeftOver(inLiveResize: inLiveResize, visibleResizeOnly: layoutEngine.visibleResizeOnly) {
             endLiveResizeState(relayout: true)
@@ -5988,18 +5987,6 @@ public final class LoomView: NSView, LoomRuntimeDelegate, NSTextFieldDelegate, L
         if window == nil { anchoredPopover?.close(.noneDelayed(0)) }
         onWindowChange?(.attachment(window))
         observeVisibleRect()
-    }
-
-    private func cancelActionsUnlessReattached() {
-        guard !keepsTimers else { return }
-        let left = runtime
-        DispatchQueue.main.async { [weak self, weak left] in
-            if self?.window == nil, self?.keepsTimers != true { left?.cancelScheduledActions() }
-        }
-    }
-
-    var keepsTimers: Bool {
-        trust == .app && runtime.document.meta["keepsTimers"]?.isTruthy == true
     }
 
     public override func viewDidMoveToSuperview() {

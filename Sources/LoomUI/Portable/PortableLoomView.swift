@@ -943,6 +943,7 @@ public final class LoomView: LoomHostView, LoomRuntimeDelegate, LoomDocumentHost
         self.context = context
         adoptContextTextActions()
         guard next != runtime.document else {
+            if document != nil { runtime.endTimers() }
             let focused = focusedControl
             contextEnvironment.refresh(context)
             runtime.adopt(libraries: surface.completed(context.libraries))
@@ -1617,6 +1618,7 @@ public final class LoomView: LoomHostView, LoomRuntimeDelegate, LoomDocumentHost
             updateIfPending()
             followKeyframes()
         } else {
+            endActionsOutsideAWindow()
             endPaging()
             closeWindowOverlays()
             releaseOutsideGlass(animated: false)

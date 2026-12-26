@@ -56,7 +56,7 @@ where
     S: for<'b> TryFrom<&'b [u8]>,
     K: PrehashVerifier<S>,
 {
-    if point.len() != 1 + 2 * SIZE || point[0] != 4 {
+    if point.len() != 1 + 2 * SIZE || point[0] != 4 || digest.len() > SIZE.min(65) {
         return None;
     }
     let mut pair = [0; PAIR];

@@ -176,6 +176,10 @@ else:
         for _ in range(12):
             add("damaged signature", kind, damage(signature, dice), digest, key)
             add("damaged key", kind, signature, digest, damage(key, dice))
+        if kind != "rsa":
+            whole = digest.rjust({"p256": 32, "p384": 48, "p521": 65}[kind], b"\0")
+            add("digest as long as the curve", kind, signature, whole, key)
+            add("digest longer than the curve", kind, signature, whole + b"\0", key)
         add("last digit of the signature", kind, previous(signature), digest, key)
         add("last digit of the key", kind, signature, digest, previous(key))
 

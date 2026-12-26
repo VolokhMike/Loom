@@ -127,8 +127,7 @@ fn records_have_the_bytes_that_swift_wrote() {
     assert_eq!(records.fields().len(), 8);
 }
 
-#[test]
-fn compressed_points_are_refused() {
+fn valid_signatures() -> Vec<(Curve, [Vec<u8>; 3])> {
     let vectors = fixture("wycheproof-signatures.json");
     let edges = fixture("signature-edge-cases.json");
     let first = |tests: &[Value], answer: usize| tests.iter().position(|test| test[answer].flag());
@@ -141,13 +140,30 @@ fn compressed_points_are_refused() {
         let tests = group["tests"].items();
         let test = &tests[first(tests, 3).unwrap()];
         let (digest, signature) = (digest(&test[1].base64()).to_vec(), test[2].base64());
-        cases.push((curve, group["key"].base64(), digest, signature));
+        cases.push((curve, [group["key"].base64(), digest, signature]));
     }
     let tests = edges["p521"].items();
     let test = &tests[first(tests, 4).unwrap()];
     let [point, digest, signature] = [1, 2, 3].map(|index| test[index].base64());
-    cases.push((Curve::P521, point, digest, signature));
-    for (curve, point, digest, signature) in cases {
+    cases.push((Curve::P521, [point, digest, signature]));
+    cases
+}
+
+#[test]
+fn digests_longer_than_the_curve_are_refused() {
+    let sizes = [32, 48, 65];
+    for ((curve, [point, digest, signature]), size) in valid_signatures().into_iter().zip(sizes) {
+        let (r, s) = integers(&signature).unwrap();
+        let mut digest = [vec![0; size - digest.len()], digest].concat();
+        assert!(curve.verify(r, s, &digest, &point), "{curve:?}");
+        digest.push(0);
+        assert!(!curve.verify(r, s, &digest, &point), "{curve:?}");
+    }
+}
+
+#[test]
+fn compressed_points_are_refused() {
+    for (curve, [point, digest, signature]) in valid_signatures() {
         let (r, s) = integers(&signature).unwrap();
         assert!(curve.verify(r, s, &digest, &point), "{curve:?}");
         for form in [2, 3] {
